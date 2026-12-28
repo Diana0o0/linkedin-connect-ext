@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <linearGradient id="barGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="barGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="barGrad3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F472B6" />
+      <stop offset="100%" stop-color="#9333EA" />
+    </linearGradient>
+    <linearGradient id="keyRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#A855F7" />
+    </linearGradient>
+    <filter id="glow3" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Squircle Base -->
+  <rect width="512" height="512" rx="116" fill="url(#bg3)" stroke="#312E81" stroke-width="3" />
+
+  <!-- Ambient Voice Aura -->
+  <circle cx="256" cy="256" r="130" fill="#6366F1" opacity="0.15" filter="url(#glow3)" />
+
+  <!-- Upper Key Bow / Modern Connection Ring -->
+  <g transform="translate(256, 175)">
+    <circle cx="0" cy="0" r="56" fill="none" stroke="url(#keyRingGrad)" stroke-width="18" />
+    <circle cx="0" cy="0" r="20" fill="#0F172A" stroke="#38BDF8" stroke-width="4" />
+    <!-- AI Spark in Key center -->
+    <circle cx="0" cy="0" r="8" fill="#FFFFFF" filter="url(#glow3)" />
+  </g>
+
+  <!-- Downward Key Shaft morphing into Equalizer Voice Waves -->
+  <!-- Center Main Bar -->
+  <rect x="247" y="225" width="18" height="175" rx="9" fill="url(#barGrad2)" />
+
+  <!-- Flanking Harmonic Wave Bars (The Key Bits / Cut Teeth) -->
+  <rect x="215" y="260" width="16" height="110" rx="8" fill="url(#barGrad1)" />
+  <rect x="183" y="295" width="16" height="55" rx="8" fill="url(#barGrad1)" opacity="0.75" />
+  
+  <rect x="281" y="250" width="16" height="135" rx="8" fill="url(#barGrad3)" />
+  <rect x="313" y="280" width="16" height="85" rx="8" fill="url(#barGrad3)" opacity="0.85" />
+  <rect x="345" y="305" width="16" height="40" rx="8" fill="url(#barGrad3)" opacity="0.5" />
+</svg>
