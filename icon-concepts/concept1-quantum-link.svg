@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="ringLeft" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0077B5" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <linearGradient id="ringRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+    <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#BAE6FD" />
+    </linearGradient>
+    <filter id="glow1" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+    <filter id="starGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="12" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Squircle Base -->
+  <rect width="512" height="512" rx="116" fill="url(#bg1)" stroke="#1E293B" stroke-width="3" />
+
+  <!-- Background Ambient Glow -->
+  <circle cx="256" cy="256" r="140" fill="#0284C7" opacity="0.18" filter="url(#glow1)" />
+  <circle cx="256" cy="256" r="100" fill="#818CF8" opacity="0.15" filter="url(#glow1)" />
+
+  <!-- Left Loop Node (User / TeleAI) -->
+  <path d="M 210,195 C 160,195 120,225 120,270 C 120,315 160,345 210,345 C 248,345 275,325 295,295 C 275,305 245,315 210,315 C 180,315 155,295 155,270 C 155,245 180,225 210,225 C 240,225 265,240 280,260 C 265,230 240,195 210,195 Z" 
+        fill="url(#ringLeft)" opacity="0.95" />
+
+  <!-- Right Loop Node (High-level Executive) -->
+  <path d="M 302,345 C 352,345 392,315 392,270 C 392,225 352,195 302,195 C 264,195 237,215 217,245 C 237,235 267,225 302,225 C 332,225 357,245 357,270 C 357,295 332,315 302,315 C 272,315 247,300 232,280 C 247,310 272,345 302,345 Z" 
+        fill="url(#ringRight)" opacity="0.95" />
+
+  <!-- Interlocking Bridge Spark -->
+  <!-- 4-point AI Star at center convergence -->
+  <g filter="url(#starGlow)" transform="translate(256, 270)">
+    <path d="M 0,-42 C 2,-12 12,-2 42,0 C 12,2 2,12 0,42 C -2,12 -12,2 -42,0 C -12,-2 -2,-12 0,-42 Z" 
+          fill="url(#starGrad)" />
+    <circle cx="0" cy="0" r="6" fill="#FFFFFF" />
+  </g>
+  
+  <!-- Subtle satellite spark -->
+  <circle cx="340" cy="180" r="4" fill="#38BDF8" opacity="0.8" />
+  <circle cx="170" cy="350" r="3" fill="#C084FC" opacity="0.8" />
+</svg>
