@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Note AI</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :root {
+    color-scheme: dark;
+    --bg: #101216; --surface: #191d25; --line: #303744;
+    --ink: #f1f4f9; --muted: #a5afbd; --accent: #a9caff;
+  }
+  body { width: 418px; margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 9px; margin: 14px 16px 12px; }
+  header img { width: 26px; height: 26px; border-radius: 6px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: 14px; font-weight: 700; flex: 1; }
+  h2 { font-size: 13px; }
+  nav { display: flex; gap: 3px; padding: 3px; margin: 0 16px; border: 1px solid var(--line); border-radius: 9px; }
+  nav button { flex: 1; background: transparent; border-color: transparent; color: var(--muted); }
+  nav [aria-selected="true"] { background: #293448; color: #e1edff; }
+  main { padding: 14px 16px 16px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, select { cursor: pointer; }
+  button { padding: 6px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; font-weight: 600; }
+  button:hover:enabled { border-color: #6f8199; }
+  button:disabled { opacity: .48; cursor: default; }
+  :focus-visible { outline: 2px solid #78a9ff; outline-offset: 2px; }
+  .primary { background: #99bfff; color: #102446; border-color: #99bfff; }
+  .link { background: transparent; color: var(--accent); border-color: transparent; font-size: 11px; }
+  label, .muted, small { color: var(--muted); }
+  label.field { display: block; margin-bottom: 9px; }
+  input:not([type="checkbox"]), select, textarea {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 7px;
+    display: block; padding: 7px 8px; width: 100%; min-width: 0;
+  }
+  label.field > :is(input, select, textarea, .row) { margin-top: 4px; }
+  input[type="checkbox"] { accent-color: #99bfff; margin: 0; }
+  textarea { min-height: 110px; resize: vertical; }
+  .row { display: flex; gap: 7px; align-items: center; }
+  .row > input, .row > select, .grow { flex: 1; min-width: 0; }
+  .wrap { flex-wrap: wrap; }
+  .spaced { margin-top: 10px; }
+  .status { color: var(--muted); overflow-wrap: anywhere; }
+  .status:not(:empty) { margin-top: 9px; }
+  [data-kind="error"] { color: #ffb8b0; }
+  [data-kind="success"] { color: #a0e7c6; }
+  .card { padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); margin-bottom: 9px; }
+  .card p + p { margin-top: 3px; }
+  .card > .note { margin: 8px 0; overflow-wrap: anywhere; }
+  .section-divider { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+  .model-list { max-height: 152px; overflow-y: auto; border: 1px solid var(--line); border-radius: 7px; }
+  .model-list:empty { display: none; }
+  .model-list label { display: flex; align-items: center; gap: 8px; padding: 7px 8px; color: var(--ink); overflow-wrap: anywhere; }
+  .model-list label + label { border-top: 1px solid var(--line); }
+  .model-list label:hover { background: var(--surface); }
+  .pool-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .pool-chips:empty { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 6px 3px 8px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 12px; }
+  .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip button { padding: 0 4px; min-height: 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; line-height: 1; }
+  .chip button:hover:enabled { color: #ffb8b0; }
+  .error-log { max-height: 140px; overflow-y: auto; margin-top: 7px; display: flex; flex-direction: column; gap: 6px; }
+  .error-item { padding: 7px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); font-size: 12px; overflow-wrap: anywhere; }
+  .error-meta { color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+  details summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+  #results { margin-top: 10px; }
+  #results:empty { margin-top: 0; }
+  #maxChars { width: 84px; }
+  code { color: var(--accent); font-size: 11px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon48.png" alt="">
+  <h1>Connect Note AI</h1>
+  <button class="link" id="reloadExtBtn" title="重载后刷新已打开的 LinkedIn 主页">重载插件</button>
+</header>
+<nav role="tablist" aria-label="插件菜单">
+  <button role="tab" id="work-tab" aria-controls="work" aria-selected="true">工作台</button>
+  <button role="tab" id="api-tab" aria-controls="api" aria-selected="false" tabindex="-1">模型与 API</button>
+  <button role="tab" id="prompt-tab" aria-controls="prompt" aria-selected="false" tabindex="-1">提示词</button>
+</nav>
+<main>
+  <section id="work" role="tabpanel" aria-labelledby="work-tab">
+    <p id="pageHint" class="muted">正在检查当前标签页…</p>
+    <div id="profileCard" class="card" hidden>
+      <h2 id="profileName"></h2>
+      <p id="profileRole"></p>
+      <p id="profileLocation" class="muted"></p>
+      <details id="profileAbout" class="spaced" hidden>
+        <summary>已读取 About</summary>
+        <p id="profileAboutText"></p>
+      </details>
+    </div>
+    <div id="workActions" hidden>
+      <label class="field" for="workModel">当前模型
+        <select id="workModel"></select>
+      </label>
+      <p id="workConfigHint" class="muted" hidden>请先在「模型与 API」保存接口和主模型。</p>
+      <div class="row wrap spaced">
+        <button id="btnScrape">读取主页</button>
+        <button class="primary" id="btnGenerate" disabled>生成 Note</button>
+        <button id="btnCompare" aria-controls="compareOptions" aria-expanded="false" disabled>多模型对比</button>
+      </div>
+      <div id="compareOptions" class="section-divider" hidden>
+        <div id="compareModels" class="model-list" aria-label="选择对比模型"></div>
+        <button class="primary spaced" id="btnCompareRun" disabled>并行生成</button>
+      </div>
+    </div>
+    <p id="workStatus" class="status" role="status"></p>
+    <div id="results"></div>
+  </section>
+  <section id="api" role="tabpanel" aria-labelledby="api-tab" hidden>
+    <label class="field" for="apiEndpoint">API Endpoint
+      <input id="apiEndpoint" list="endpointHistory" autocomplete="off" spellcheck="false" placeholder="输入域名或选择已保存的地址">
+      <datalist id="endpointHistory"></datalist>
+    </label>
+    <label class="field" for="apiKey">API Key
+      <span class="row">
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false">
+        <button id="toggleApiKey" type="button" aria-pressed="false">显示</button>
+      </span>
+    </label>
+    <div class="row">
+      <button id="btnPull">拉取模型</button>
+      <button id="testApiBtn">测试主模型</button>
+      <button class="primary" id="saveApiBtn">保存配置</button>
+    </div>
+    <p id="apiStatus" class="status" role="status"></p>
+    <div class="section-divider">
+      <label class="field" for="defaultModel">默认主模型
+        <select id="defaultModel"></select>
+      </label>
+      <div id="poolChips" class="pool-chips" aria-label="已选常用模型"></div>
+      <label class="field" for="modelSearch">搜索与勾选常用模型
+        <input id="modelSearch" type="search" placeholder="筛选模型 ID">
+      </label>
+      <div id="modelList" class="model-list" aria-label="模型列表"></div>
+      <p id="modelHint" class="muted" hidden></p>
+      <form id="manualModelForm" class="row spaced">
+        <input id="manualModel" aria-label="手动补录模型 ID" placeholder="手动补录模型 ID" spellcheck="false" required>
+        <button type="submit">添加</button>
+      </form>
+      <details id="errorLogBox" class="section-divider" hidden>
+        <summary id="errorLogSummary">最近报错</summary>
+        <div class="row spaced">
+          <span class="muted grow">仅保存最近 15 条接口或生成报错</span>
+          <button type="button" class="link" id="clearErrorsBtn">清空记录</button>
+        </div>
+        <div id="errorLogList" class="error-log"></div>
+      </details>
+    </div>
+  </section>
+  <section id="prompt" role="tabpanel" aria-labelledby="prompt-tab" hidden>
+    <label class="field" for="identity">身份、拓展市场与建联意图
+      <textarea id="identity"></textarea>
+    </label>
+    <p class="muted">可用变量 <code>{firstName} {company} {title} {location} {region} {city} {country}</code>。用 <code>[[…]]</code> 标记可选片段，变量缺失时自动略过该片段。</p>
+    <div class="row wrap spaced" aria-label="话术预设">
+      <button type="button" data-preset="advisor">战略顾问</button>
+      <button type="button" data-preset="regional">区域拓展</button>
+      <button type="button" data-preset="enterprise">企业合作</button>
+      <button type="button" data-preset="tech">技术交流</button>
+    </div>
+    <div class="section-divider">
+      <label class="field" for="maxChars">Note 字符上限
+        <input id="maxChars" type="number" min="100" max="300" step="1">
+      </label>
+      <div class="row">
+        <button class="primary" id="savePromptBtn">保存提示词</button>
+        <button id="resetPromptBtn">载入默认提示词</button>
+      </div>
+      <p id="promptStatus" class="status" role="status"></p>
+    </div>
+  </section>
+</main>
+<script src="shared.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
